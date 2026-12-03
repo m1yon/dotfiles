@@ -38,6 +38,7 @@ let
 in
 {
   imports = [
+    ./colima.nix
     ./flashspace.nix
     ./herdr.nix
     ./packages.nix
