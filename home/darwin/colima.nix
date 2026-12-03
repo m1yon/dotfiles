@@ -1,3 +1,5 @@
+{ lib, ... }:
+
 {
   services.colima = {
     enable = true;
@@ -8,4 +10,13 @@
       setDockerHost = true;
     };
   };
+
+  # Flags, not `settings`: a settings block replaces Colima's whole config file,
+  # and Colima reads every key it leaves out as zero.
+  launchd.agents.colima-default.config.ProgramArguments = lib.mkAfter [
+    "--cpus"
+    "4"
+    "--memory"
+    "8"
+  ];
 }
