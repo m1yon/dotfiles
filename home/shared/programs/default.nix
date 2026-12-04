@@ -1,7 +1,6 @@
 {
   imports = [
     ./agent-clis.nix
-    ./agents.nix
     ./atuin.nix
     ./awscli.nix
     ./btm.nix
@@ -24,7 +23,6 @@
     ./ssh.nix
     ./starship.nix
     ./tealdeer.nix
-    ./todoist-cli.nix
     ./yazi.nix
     ./zoxide.nix
   ];

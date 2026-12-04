@@ -2,7 +2,6 @@
   imports = [
     ./agent-browser.nix
     ./browsers.nix
-    ./claude-code.nix
     ./ghostty.nix
     ./gpg-agent.nix
     ./gtk.nix
