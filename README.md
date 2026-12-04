@@ -65,7 +65,6 @@ NixOS, nix-darwin, Home Manager, and app dotfiles for Michael's machines.
 │       ├── packages.nix      # macOS home directory and Darwin Home packages
 │       └── shell.nix         # macOS-specific shell aliases
 ├── dotfiles/                 # Raw app config linked into $HOME by Home Manager
-│   ├── claude/               # Claude Code config, statusline, and rules
 │   ├── nvim/                 # Neovim configuration
 │   ├── yazi/                 # Yazi file manager configuration
 │   └── ...
@@ -95,213 +94,16 @@ Then rebuild the platform-specific system configuration:
 task rebuild
 ```
 
-### Install shared Codex instructions and pstack in Cloud
+## Agent Setup
 
-Add this block to the Cloud environment's Install script:
+[m1yon/michael-ai](https://github.com/m1yon/michael-ai) owns the agent Setup.
+Each rebuild clones it to `~/GitHub/michael-ai` when the clone is missing, then
+runs `michael-ai init` as root from activation (`system/michael-ai.nix`). A
+failed clone does not fail the rebuild, and the next rebuild retries it. A
+failed `init` fails the rebuild.
 
-```sh
-(
-	set -eu
-	pstack_bootstrap_file=$(mktemp)
-	trap 'rm -f "$pstack_bootstrap_file"' EXIT
-	curl --fail --silent --show-error --location \
-		--connect-timeout 15 --max-time 90 \
-		https://raw.githubusercontent.com/m1yon/dotfiles/master/scripts/bash/shared/agent-bootstrap.sh \
-		-o "$pstack_bootstrap_file"
-	AGENT_BOOTSTRAP_WORKSPACE=/workspace bash "$pstack_bootstrap_file"
-)
-```
-
-The subshell preserves the Install script's existing cleanup trap. The bootstrap
-requires `curl` and Python 3.9 or later. For restricted networks, allow
-`raw.githubusercontent.com` and `codeload.github.com` alongside the environment's
-existing allowed domains.
-
-Each install fetches dotfiles `master` and upstream pstack `main`. It retains the
-full pstack package under `~/.local/share/agent-bootstrap/releases/` and links
-`~/.agents/skills/pstack` to the current release's skills. It adds one managed block
-to `$CODEX_HOME/AGENTS.md` and generates `$CODEX_HOME/pstack-models.md`. When
-`CODEX_HOME` is unset, both files live under `~/.codex`. The policy block contains
-the shared policy, its model rows, and upstream standing routing. The sheet derives
-every role from `dotfiles/agents/AGENTS.md` and sets `panel vendors: any` for the
-configured Codex panels. Upstream hooks are retained as files and never executed.
-The plugin manifest defines the `pstack:` prefix for catalogs that load it.
-
-`AGENT_BOOTSTRAP_WORKSPACE` enables one additional managed block in the named
-directory's `AGENTS.md`. It must name an existing absolute directory with no
-symlink ancestors, outside the bootstrap state, skill roots, and `CODEX_HOME`.
-The block points to the absolute retained installation path. Before the first
-workspace-related answer, including questions about installed skills, it directs
-the agent to check the selected environment's readiness and load the retained
-bootstrap. It reads `policy-block.md`, `pstack-models.md`, `skills-index.md`,
-`routing.md`, the full `poteto-mode/SKILL.md`, and its Codex mapping from one
-resolved retained release. The index
-contains each installed skill's qualified name, relative resource path, and
-complete YAML frontmatter. The agent uses those descriptions to select workflows,
-then reads the relevant full `SKILL.md` files and their relative references.
-The retained model sheet remains authoritative when runtime `CODEX_HOME` changes.
-Before answering about or working in a child repository, the agent must read that
-repository's applicable instructions. An empty native catalog does not establish
-that pstack is unavailable. The agent reads indexed workflow files directly when
-native discovery omits them. It loads other full skill bodies only when needed.
-If the environment is starting, the loading contract permits brief progress
-messages and bounds readiness checks to three attempts or 120 seconds total.
-Startup failure, timeout, unknown readiness, or unreadable required files leave
-access unverified. Unrelated requests do not wait for the environment.
-
-Without `AGENT_BOOTSTRAP_WORKSPACE`, the bootstrap neither inspects CWD for an
-instruction destination nor writes workspace instructions. Omitting the option on
-a later run leaves any earlier workspace block intact. Naming another workspace
-also leaves the earlier block intact. A nonempty workspace `AGENTS.override.md`
-is a conflict because it would mask `AGENTS.md`. The installer refuses edited,
-foreign, prototype, or unknown bootstrap blocks. It preserves user bytes outside
-the managed block and preserves the existing file mode. It does not modify
-selected child repositories.
-
-Cloud loads plugin skill metadata before attaching the selected environment's
-executor. The environment's saved Start skill was absent from that initial
-catalog in fresh trials, so saving the textbox alone did not start loading.
-`environment_status` reported a running machine without making filesystem tools
-available. The supported `wait_for_environment` call attached the executor and
-made the retained files readable.
-
-The repo-owned loader in
-[`start-skill.md`](dotfiles/agents/cloud-startup/start-skill.md) supplies this
-attachment step. Package it as a personal Cloud plugin so its metadata is
-available before the first workspace or installed-skill answer:
-
-```sh
-python3 dotfiles/agents/cloud-startup/package.py
-```
-
-Upload the generated `.audit/cloud-loader-plugin/cloud-agent-bootstrap-0.1.1.zip`
-through Plugins > Add > Upload plugin archive, then install it. For an existing
-plugin, use More actions > Upload new version. The package contains only a
-portable manifest and the canonical loader copied byte for byte. It adds no
-apps, MCP servers, or hooks. The installed
-[personal Cloud plugin](https://chatgpt.com/plugins/Plugin_6b056d343a64819184a62243dfaedd38)
-is the early entry point. Other accounts need to install their own copy.
-
-Keep only environment-specific instructions in each environment's editable Start
-skill textbox. Leave it empty when none are needed. The installed plugin supplies
-the shared loader; do not duplicate it in the Start field. To update the packaged
-loader, rebuild the archive and upload a new plugin version. A Git commit alone
-does not update the installed plugin. The loader attaches the selected executor,
-reads the workspace pointer, and follows `agent-startup/SKILL.md` from the physical
-retained release before answering. It reuses readiness and executor attachment
-already established by its caller.
-
-The maintained full startup skill is
-[`cloud-startup/SKILL.md`](dotfiles/agents/cloud-startup/SKILL.md). The installer
-downloads it with the shared policy from the same dotfiles snapshot and retains
-it as `agent-startup/SKILL.md`. Its contents and checksum are part of the release
-receipt. Changes take effect when fresh setup runs and the prepared filesystem
-is published. The loader reads local retained files. The internal Codex
-`cloud-environment-runtime` skill requires no changes.
-
-For an existing environment, open its Edit setup conversation and run the
-updated shared bootstrap block before publishing. Saving the Start field or
-changing the Install script URL does not refresh prepared files. Verify the
-receipt, startup file, and all indexed paths in setup, publish, then verify them
-again in a fresh task. Publishing captures the prepared filesystem; it does not
-prove the configured installation commands ran. See the
-[Cloud environment lifecycle](https://learn.chatgpt.com/docs/environments/cloud-environments).
-
-The `dream - dev` pilot passed three independent fresh chats asking only
-“Do you have access to the pstack skills?” Each read the retained startup and six
-required files before affirming verified access. A fresh workspace question also
-loaded startup before answering. These tests used the installed loader plugin
-and the published retained source. The local session probe separately tests
-loader behavior under controlled readiness; it does not establish Cloud metadata
-delivery.
-
-The bootstrap's catalog identifier checks and readable skill symlink verify its
-own installation. They do not establish the host's native discovery ordering,
-symlink support, directory traversal, or refresh behavior. No discovery layout
-change is justified by an empty catalog alone. The generated retained Codex
-mapping documents the index fallback while preserving upstream tool guidance.
-
-Success prints the downloaded commit IDs, pstack version, skill count, and release
-path. With the workspace option, it also prints the instruction destination and
-managed block digest. Each release's `receipt.json` records source revisions,
-archive digests, the executing script digest, source skill names, and the file
-inventory. Validation checks required readable startup files and regenerates the
-index from the retained package before success. Missing, duplicated, or altered
-index entries fail even when their receipt checksums have been updated. The
-expected skill set comes from the package and index, without a fixed skill count.
-New releases retain the exact workspace pointer and index. The release
-identity includes the pointer digest to bind its absolute installation path.
-Legacy format 1 releases remain valid for global instruction and model ownership.
-Releases remain available after upgrades.
-
-Download and validation failures leave active instructions, models, and skills
-unchanged. Each published file and link changes atomically, but the replacements
-are separate operations. If setup stops during publication, rerun it to finish.
-The bootstrap recognizes exact generated outputs from any retained, validated
-release, including an interrupted upgrade. Runs lock the installation state first
-and the optional workspace directory second through final verification. Different
-homes cannot concurrently claim the same workspace. Unsupported directory locking
-fails before publication.
-
-Unrelated skills remain intact. Symlinked parents, Nix-managed instruction files,
-unowned model sheets, and overlapping catalog identifiers in `~/.agents/skills`
-or `$CODEX_HOME/skills` are conflicts. A personal `architect` skill can coexist
-with `pstack:architect`. Use the Nix configuration for the existing Mac and Linux
-installations.
-
-Publish the prepared Cloud environment, then start a fresh ordinary task. Verify
-that its first workspace answer follows readiness and reads the retained policy,
-model sheet, index, routing, poteto instructions, and Codex mapping. Ask
-"Do you have access to the pstack skills?" while setup is starting. Confirm access
-without a corrective user message when verification succeeds. Repeat with the
-environment ready and an empty native catalog. Confirm that it selects and reads a
-relevant workflow even when the native catalog is empty, and follows applicable
-child repository instructions. Existing tasks keep their own state. Files visible
-during setup alone do not prove startup loading or workflow selection. Also check
-an explicit workflow, conflicting retained/transient models, startup failure,
-missing required files, and unrelated requests. Record the first response,
-readiness events, delivered instructions, and file/tool reads.
-
-Run the isolated behavior tests from this repository:
-
-```sh
-python3 scripts/bash/shared/tests/test_agent_bootstrap.py
-python3 scripts/bash/shared/tests/test_pstack_session_probe.py
-```
-
-The tests use `AGENT_BOOTSTRAP_TARGET_HOME` to select disposable homes and a private
-`curl` transport stub. This option selects the retained home and its `.codex`
-directory regardless of runtime `CODEX_HOME`. The bootstrap does not assign
-`HOME` or `CODEX_HOME`.
-
-The live session probe uses `codex exec` with a disposable client directory and
-an isolated readiness server. It links existing CLI authentication without reading
-credentials. It checks native catalog omission, readiness, successful file reads,
-and their order before the first substantive answer. Its grading tests reject
-early answers, incomplete reads, timed-out processes, and model dispatch inferred
-only from skill text. This probe simulates instruction delivery and readiness;
-it does not replace a fresh production Cloud trace. Its availability and progress
-checks are language heuristics. Inspect the actual first answer alongside its
-readiness and file-read evidence even when the automatic grade passes.
-
-Pass the maintained Start skill loader. For example:
-
-```sh
-python3 scripts/bash/shared/tests/pstack_session_probe.py \
-	--case starting \
-	--startup-skill dotfiles/agents/cloud-startup/start-skill.md \
-	--output .audit/pstack-starting
-```
-
-Use `--retained-release /absolute/path/to/release` to check an actual retained
-package for the `starting` or `ready` cases. Other cases use a small skill package
-to exercise full-file selection, conflicting model sheets, failure, missing files,
-never-ready setup, and unrelated requests. The `baseline` case also requires the
-original startup skill and either `--bootstrap` pointing to the original script
-or `--baseline-ref` naming its Git revision. Without either option it uses `HEAD`.
-The output directory contains prompt inputs, tool events, readiness events,
-responses, and a behavioral grade. The probe returns failure for an incomplete
-CLI turn or a failed grade, including the expected original-baseline failure.
+This repo installs the agent tools and what the Setup needs, such as Bun, `jq`,
+and `shfmt`. It writes no agent links, settings, or hooks.
 
 ## Remote access with Tailscale
 

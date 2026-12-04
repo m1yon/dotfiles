@@ -1,5 +1,0 @@
-interface:
-  display_name: "Recipes"
-  short_description: "Manage recipes and fill Walmart pickup carts"
-policy:
-  allow_implicit_invocation: false

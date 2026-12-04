@@ -13,6 +13,6 @@
     ./development.nix
     ./docker.nix
     ./memory.nix
-    ../system/agents.nix
+    ../system/michael-ai.nix
   ];
 }

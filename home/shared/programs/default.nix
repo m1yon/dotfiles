@@ -1,7 +1,6 @@
 {
   imports = [
     ./agent-clis.nix
-    ./agents.nix
     ./atuin.nix
     ./awscli.nix
     ./btm.nix
