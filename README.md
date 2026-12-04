@@ -416,21 +416,3 @@ The service enables Code Mode and uses the desktop app's
 `CODEX_SSH_SKIP_APP_SERVER_BOOT=true` integration to avoid a second server.
 Recheck that integration after major app/CLI updates. Upstream setup details:
 [Codex SSH connections](https://learn.chatgpt.com/docs/remote-connections#connect-to-an-ssh-host).
-
-## Todoist CLI
-
-`td` is `@doist/todoist-cli` 5.10.0 on Node 24, built by
-`home/shared/pkgs/todoist-cli` on both hosts. Michael runs
-`task rebuild` on the Mac to get `td`, because the Mac needs a terminal for
-sudo. To change its version, regenerate
-`package-lock.json` with `npm install --package-lock-only --ignore-scripts` on
-the new package.json minus `devDependencies` and `scripts`, then update
-`npmDepsHash`.
-
-`secrets/todoist.yaml` holds `todoist_api_token`. `td` is a wrapper in
-`home/shared/programs/todoist-cli.nix` that reads the secret file when
-`TODOIST_API_TOKEN` is unset, because agent shells never read `.zshrc`. No
-shell exports the token.
-
-The task workflow in `docs/task-workflow` uses `td`. See its README for how the
-workflow runs.

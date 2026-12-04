@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  username,
   ...
 }:
 
@@ -10,16 +9,14 @@ let
   # auto-update off for third-party marketplaces unless it's set here.
   pstackUrl = "https://github.com/michael-denyer/pstack-claude.git";
 
-  # Codex takes one managed_dir for its managed hooks, so both hooks are copied into it.
+  # Codex takes one managed_dir for its managed hooks.
   hooksDir = "${
     pkgs.runCommand "agent-hooks" { } ''
       mkdir -p $out/bin
       cp ${pkgs.callPackage ./agent-guard.nix { }}/bin/agent-guard $out/bin/
-      cp ${pkgs.callPackage ./todoist-today.nix { inherit username; }}/bin/todoist-today $out/bin/
     ''
   }/bin";
   agentGuard = "${hooksDir}/agent-guard";
-  todoistToday = "${hooksDir}/todoist-today";
 
   claudeManagedSettings = (pkgs.formats.json { }).generate "claude-managed-settings.json" (
     {
@@ -30,17 +27,6 @@ let
             {
               type = "command";
               command = agentGuard;
-            }
-          ];
-        }
-      ];
-      hooks.SessionStart = [
-        {
-          hooks = [
-            {
-              type = "command";
-              command = todoistToday;
-              timeout = 10;
             }
           ];
         }
@@ -77,17 +63,6 @@ let
   codexRequirements = (pkgs.formats.toml { }).generate "codex-requirements.toml" {
     hooks = {
       managed_dir = hooksDir;
-      SessionStart = [
-        {
-          hooks = [
-            {
-              type = "command";
-              command = todoistToday;
-              timeout = 10;
-            }
-          ];
-        }
-      ];
       PreToolUse = [
         {
           matcher = "^Bash$";
