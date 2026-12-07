@@ -21,6 +21,12 @@ let
   );
 in
 {
+  # michael-ai's agent-guard hook runs these from PATH.
+  home.packages = with pkgs; [
+    jq
+    shfmt
+  ];
+
   # The native installs keep each CLI's auto-updater on. Nix only bootstraps
   # them, and they update themselves in ~/.local afterwards.
   home.activation.agentClis = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

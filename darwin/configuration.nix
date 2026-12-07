@@ -4,6 +4,6 @@
     ./system.nix
     ./homebrew.nix
     ./programs
-    ../system/agents.nix
+    ../system/michael-ai.nix
   ];
 }
