@@ -42,16 +42,12 @@ let
 
     exec ${lib.escapeShellArg clone}/bin/michael-ai init
   '';
-
-  oldManagedSettings = "/Library/Application Support/ClaudeCode/managed-settings.d/dotfiles.json";
 in
 {
   config = lib.mkMerge [
     (lib.mkIf isDarwin {
       # nix-darwin runs only its fixed activation script names.
       system.activationScripts.postActivation.text = lib.mkAfter ''
-        rm -f ${lib.escapeShellArg oldManagedSettings}
-
         echo "installing michael-ai..." >&2
         ${installMichaelAi}
       '';
