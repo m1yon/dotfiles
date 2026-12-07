@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, username, ... }:
 
 {
   time.timeZone = "America/Denver";
@@ -19,6 +19,10 @@
   services.displayManager.gdm = {
     enable = true;
     autoSuspend = false;
+  };
+  services.displayManager.autoLogin = {
+    enable = true;
+    user = username;
   };
   services.desktopManager.gnome.enable = true;
 

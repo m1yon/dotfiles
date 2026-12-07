@@ -94,6 +94,14 @@ Then rebuild the platform-specific system configuration:
 task rebuild
 ```
 
+On nixbook, give the GNOME login keyring an empty password after the first
+login. GDM logs nixbook in without a password after a reboot, so a keyring
+with a password stays locked, and GNOME Remote Desktop can't read its
+credentials ([#82](https://github.com/m1yon/dotfiles/issues/82)). Open
+**Passwords and Keys**, right-click the **Login** keyring, and select
+**Change Password**. Enter the current password, and leave the new password
+empty.
+
 ## Agent Setup
 
 [m1yon/michael-ai](https://github.com/m1yon/michael-ai) owns the agent Setup.
