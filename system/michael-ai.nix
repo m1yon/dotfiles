@@ -20,11 +20,13 @@ let
 
   installMichaelAi = pkgs.writeShellScript "install-michael-ai" ''
     set -eu
+    # init runs Codex's marketplace upgrade, which shells out to git.
     export PATH=${
       lib.makeBinPath (
         [
           pkgs.bun
           pkgs.coreutils
+          pkgs.git
         ]
         ++ lib.optionals (!isDarwin) [
           pkgs.util-linux
