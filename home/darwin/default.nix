@@ -68,6 +68,8 @@ in
 
   targets.darwin.defaults."com.openai.codex" = codexDefaults;
 
+  programs.chrome-devtools.settings.autoConnect = true;
+
   home.activation.defaultBrowser = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if /usr/bin/open -Ra "Google Chrome" >/dev/null 2>&1; then
       ${pkgs.duti}/bin/duti -s com.google.Chrome http

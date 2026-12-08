@@ -5,6 +5,7 @@
     ./awscli.nix
     ./btm.nix
     ./bun.nix
+    ./chrome-devtools.nix
     ./difftastic.nix
     ./direnv.nix
     ./docker.nix
