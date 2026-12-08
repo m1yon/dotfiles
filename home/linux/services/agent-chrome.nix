@@ -18,6 +18,8 @@ let
   ];
 in
 {
+  programs.chrome-devtools.settings.browserUrl = "http://127.0.0.1:${toString port}";
+
   systemd.user.services.agent-chrome = {
     Unit = {
       Description = "Agent Chrome";
