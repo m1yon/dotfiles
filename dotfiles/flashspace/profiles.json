@@ -142,9 +142,9 @@
         {
           "apps" : [
             {
-              "bundleIdentifier" : "com.todoist.mac.Todoist",
-              "iconPath" : "/Applications/Todoist.app/Contents/Resources/icon.icns",
-              "name" : "Todoist"
+              "bundleIdentifier" : "com.sunsama.native-app",
+              "iconPath" : "/Applications/Sunsama.app/Contents/Resources/icon.icns",
+              "name" : "Sunsama"
             },
             {
               "bundleIdentifier" : "com.apple.finder",
