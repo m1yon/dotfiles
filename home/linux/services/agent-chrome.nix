@@ -15,6 +15,9 @@ let
     "--no-first-run"
     # Chrome would otherwise use the GNOME keyring, which prompts for a password when it is locked.
     "--password-store=basic"
+    # A field trial turns this feature on. Chrome then draws only after a Wayland frame callback, and GNOME
+    # sends none while the session is locked, so every screenshot times out.
+    "--disable-features=WaylandExternalBeginFrameSource"
   ];
 in
 {
