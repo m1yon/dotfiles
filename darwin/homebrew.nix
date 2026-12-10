@@ -57,9 +57,9 @@
       "rectangle-pro"
       "slack"
       "spotify"
+      "sunsama"
       "superwhisper"
       "t3-code"
-      "todoist-app"
       "bruno"
     ];
     masApps = {
