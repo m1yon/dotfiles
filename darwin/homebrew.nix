@@ -64,6 +64,7 @@
     ];
     masApps = {
       "ScreenZen" = 1541027222;
+      "Windows App" = 1295203466;
     };
   };
 }
