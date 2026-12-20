@@ -9,8 +9,6 @@ let
   home = config.home.homeDirectory;
   clone = "${home}/GitHub/home-video-organizer";
   state = "${home}/Library/Application Support/home-video-organizer-server";
-  dataDir = "${home}/Library/Application Support/Home Video Organizer";
-  signInClient = "${dataDir}/sign-in.json";
   port = 4321;
   httpsPort = 8443;
   serverLog = "${home}/Library/Logs/home-video-organizer.log";
@@ -85,13 +83,12 @@ in
     enable = true;
     config = {
       ProgramArguments = [ (lib.getExe server) ];
-      KeepAlive.PathState.${signInClient} = true;
+      KeepAlive = true;
       EnvironmentVariables = {
         PORT = toString port;
         NO_OPEN = "1";
-        HVO_PUBLIC_ORIGIN = "https://michaels-macbook-pro.char-snares.ts.net:${toString httpsPort}";
+        HVO_TAILSCALE_ORIGIN = "https://michaels-macbook-pro.char-snares.ts.net:${toString httpsPort}";
         HVO_ADMIN_EMAIL = "mlyon360@gmail.com";
-        HVO_SIGN_IN_CLIENT = signInClient;
       };
       StandardOutPath = serverLog;
       StandardErrorPath = serverLog;
