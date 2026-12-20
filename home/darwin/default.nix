@@ -41,6 +41,7 @@ in
     ./colima.nix
     ./flashspace.nix
     ./herdr.nix
+    ./home-video-organizer.nix
     ./packages.nix
     ./sentry.nix
     ./shell.nix
