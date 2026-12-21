@@ -17,7 +17,10 @@ let
 
   server = pkgs.writeShellApplication {
     name = "home-video-organizer-server";
-    runtimeInputs = [ pkgs.bun ];
+    runtimeInputs = with pkgs; [
+      bun
+      uv
+    ];
     text = ''
       state=${lib.escapeShellArg state}
 
