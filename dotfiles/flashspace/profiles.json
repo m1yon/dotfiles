@@ -38,14 +38,14 @@
               "name" : "ChatGPT"
             },
             {
-              "bundleIdentifier" : "com.t3tools.t3code",
-              "iconPath" : "/Applications/T3 Code (Alpha).app/Contents/Resources/icon.icns",
-              "name" : "T3 Code (Alpha)"
-            },
-            {
               "bundleIdentifier" : "com.anthropic.claudefordesktop",
               "iconPath" : "/Applications/Claude.app/Contents/Resources/electron.icns",
               "name" : "Claude"
+            },
+            {
+              "bundleIdentifier" : "com.t3tools.t3code",
+              "iconPath" : "/Applications/T3 Code (Beta).app/Contents/Resources/icon.icns",
+              "name" : "T3 Code (Beta)"
             }
           ],
           "assignAppShortcut" : "ctrl+shift+2",
@@ -68,6 +68,11 @@
               "bundleIdentifier" : "dev.zed.Zed",
               "iconPath" : "/Applications/Zed.app/Contents/Resources/Zed.icns",
               "name" : "Zed"
+            },
+            {
+              "bundleIdentifier" : "com.superlogical.rex",
+              "iconPath" : "/Applications/Rex.app/Contents/Resources/App Icon.icns",
+              "name" : "Rex"
             }
           ],
           "assignAppShortcut" : "ctrl+shift+3",
@@ -130,6 +135,11 @@
               "bundleIdentifier" : "com.apple.mail",
               "iconPath" : "/System/Applications/Mail.app/Contents/Resources/ApplicationIcon.icns",
               "name" : "Mail"
+            },
+            {
+              "bundleIdentifier" : "com.superhuman.electron",
+              "iconPath" : "/Applications/Superhuman.app/Contents/Resources/icon.icns",
+              "name" : "Superhuman"
             }
           ],
           "assignAppShortcut" : "ctrl+shift+7",
@@ -142,14 +152,19 @@
         {
           "apps" : [
             {
-              "bundleIdentifier" : "com.sunsama.native-app",
-              "iconPath" : "/Applications/Sunsama.app/Contents/Resources/icon.icns",
-              "name" : "Sunsama"
+              "bundleIdentifier" : "com.todoist.mac.Todoist",
+              "iconPath" : "/Applications/Todoist.app/Contents/Resources/icon.icns",
+              "name" : "Todoist"
             },
             {
               "bundleIdentifier" : "com.apple.finder",
               "iconPath" : "/System/Library/CoreServices/Finder.app/Contents/Resources/Finder.icns",
               "name" : "Finder"
+            },
+            {
+              "bundleIdentifier" : "com.sunsama.native-app",
+              "iconPath" : "/Applications/Sunsama.app/Contents/Resources/icon.icns",
+              "name" : "Sunsama"
             }
           ],
           "assignAppShortcut" : "ctrl+shift+8",
