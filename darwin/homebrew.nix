@@ -55,6 +55,7 @@
       "microsoft-word"
       "obsidian"
       "rectangle-pro"
+      "rex-app"
       "slack"
       "spotify"
       "sunsama"
