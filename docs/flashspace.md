@@ -58,6 +58,9 @@ require another rebuild. Restart FlashSpace to reload them.
 - Confirm FlashSpace is enabled under **Accessibility** in **System
   Settings → Privacy & Security**.
 - Quit and reopen FlashSpace after changing its Accessibility permission.
+- If the shortcuts stop in every app, quit and reopen FlashSpace. FlashSpace turns
+  off all its shortcuts while a shortcut field in its own window is recording.
+  The field can keep recording after the window closes.
 
 FlashSpace assigns entire applications to workspaces. It cannot place
 individual windows from the same application in different workspaces.
