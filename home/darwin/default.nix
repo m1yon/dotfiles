@@ -43,6 +43,7 @@ in
     ./herdr.nix
     ./home-video-organizer.nix
     ./packages.nix
+    ./rex.nix
     ./sentry.nix
     ./shell.nix
   ];
