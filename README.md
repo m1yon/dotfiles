@@ -157,6 +157,22 @@ References: [macOS setup](https://tailscale.com/docs/install/mac),
 [MagicDNS](https://tailscale.com/docs/features/magicdns), and
 [OpenSSH over Tailscale](https://tailscale.com/docs/reference/ssh-over-tailscale).
 
+## Rex on nixbook from the Mac app
+
+nixbook runs a personal [Rex](https://www.superlogical.com/rex) server as the
+user service `rex.service` (`home/linux/services/rex.nix`).
+`dotfiles/rex/init.lua` declares nixbook as a remote host for the MacBook, at
+`ssh://nixbook-tailnet`. Rex connects through the existing OpenSSH server, so it
+needs only the Tailscale setup above and opens no port of its own.
+
+A rebuild never restarts a running Rex server, because a restart ends every
+program in its terminals. To update Rex on nixbook:
+
+1. Run `nix flake update rex`, then `task rebuild`.
+2. When no terminal is busy, run `systemctl --user restart rex`.
+
+Read the server's log with `journalctl --user -u rex`.
+
 ## Codex on nixbook from the Mac app
 
 Both hosts install Codex CLI from the pinned `llm-agents` input. On Linux,
