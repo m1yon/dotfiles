@@ -60,3 +60,6 @@ rex.bind("resize/right", "pane.resize", { direction = "right" })
 
 -- Migrated from Ghostty: super+s=text:\x13, which is ctrl+s.
 rex.bind("cmd+s", "pane.send_key", { key = "ctrl+s" })
+
+-- Remote hosts
+rex.host({ label = "nixbook", endpoint = "ssh://nixbook-tailnet" })
