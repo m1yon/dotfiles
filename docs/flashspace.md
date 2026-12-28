@@ -11,12 +11,12 @@ startup are managed declaratively.
 | --- | --- | --- | --- |
 | 1 | Browser | Globe | Google Chrome (opens on activation) |
 | 2 | Codex | Magic wand and stars | Codex (opens on activation) |
-| 3 | Terminal | Terminal | Ghostty (opens on activation) |
+| 3 | Terminal | Terminal | Ghostty (opens on activation), Rex |
 | 4 | Notes | Note | Obsidian (opens on activation) |
 | 5 | Spreadsheets | Table cells | Microsoft Excel |
 | 6 | Database | Database cylinder | DataGrip |
-| 7 | Spare | Dashed square | None |
-| 8 | Planning | Checklist | Sunsama |
+| 7 | Spare | Dashed square | Mail, Superhuman |
+| 8 | Planning | Checklist | Sunsama, Todoist |
 | 9 | Communication | Conversation bubbles | Teams, Slack, Discord |
 | 0 | Calendar | Calendar | Calendar (opens on activation) |
 
