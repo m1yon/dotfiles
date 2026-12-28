@@ -44,7 +44,6 @@
       "cleanshot"
       "codex-app"
       "discord"
-      "display-pilot"
       "flashspace"
       "ghostty"
       "google-chrome"
