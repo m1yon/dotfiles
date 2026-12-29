@@ -2,7 +2,7 @@
 
 ## Rules and what enforces them
 
-This table pairs each rule with what enforces it. Run `/pstack:correct` when the same correction comes up again, so it fixes the class and updates this table.
+This table pairs each rule with what enforces it.
 
 | Rule | Enforced by |
 | --- | --- |
