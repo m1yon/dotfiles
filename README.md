@@ -34,6 +34,7 @@ NixOS, nix-darwin, Home Manager, and app dotfiles for Michael's machines.
 │   ├── configuration.nix     # Aggregate import list for Darwin system modules
 │   ├── nix.nix               # Nix daemon and nixpkgs settings
 │   ├── system.nix            # macOS user, shell, Touch ID sudo, and defaults
+│   ├── network-access.nix    # Firewall, SSH login, and Tailscale-only ports
 │   └── homebrew.nix          # nix-homebrew taps, casks, and activation cleanup
 ├── home/                     # Home Manager profiles and user-level configuration
 │   ├── users/                # User entrypoints that import shared Home Manager config
@@ -164,6 +165,10 @@ Enrollment credentials stay on the devices, outside Git.
 The Linux service starts at boot and retains its login across reboots. Keep
 nixbook plugged in and online. Check its key-expiry date in the admin console
 before travel; an expired device key requires reauthentication.
+
+The MacBook accepts SSH and T3 Code connections only over Tailscale, and SSH
+accepts keys only (`darwin/network-access.nix`). From another device, use
+`michaels-macbook-pro`, not the Mac's LAN address.
 
 References: [macOS setup](https://tailscale.com/docs/install/mac),
 [MagicDNS](https://tailscale.com/docs/features/magicdns), and
