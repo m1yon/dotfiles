@@ -1,7 +1,11 @@
 { ... }:
 
 {
-  boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot = {
+    enable = true;
+    # The editor lets anyone at the keyboard boot with init=/bin/sh and get a root shell.
+    editor = false;
+  };
   boot.loader.efi.canTouchEfiVariables = true;
 
   nix.gc = {

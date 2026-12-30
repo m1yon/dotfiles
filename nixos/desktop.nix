@@ -1,4 +1,9 @@
-{ pkgs, username, ... }:
+{
+  lib,
+  pkgs,
+  username,
+  ...
+}:
 
 {
   time.timeZone = "America/Denver";
@@ -20,11 +25,29 @@
     enable = true;
     autoSuspend = false;
   };
-  services.displayManager.autoLogin = {
-    enable = true;
-    user = username;
-  };
   services.desktopManager.gnome.enable = true;
+
+  # Michael's desktop has no seat, so the laptop's own screen and keyboard only ever reach GDM's login
+  # prompt. This replaces an instance of GDM's own template, which requires gdm.service. NixOS masks that
+  # unit in favor of display-manager.service. GDM's polkit rule accepts only this unit name and the gdm group.
+  systemd.services."gnome-headless-session@${username}" = {
+    description = "Headless GNOME session for ${username}";
+    requires = [ "display-manager.service" ];
+    partOf = [ "display-manager.service" ];
+    after = [ "display-manager.service" ];
+    wantedBy = [ "graphical.target" ];
+    # Like display-manager.service, a rebuild must not end the desktop.
+    restartIfChanged = false;
+    # GDM refuses a second desktop for the same user, so keep trying until the first one is gone.
+    unitConfig.StartLimitIntervalSec = 0;
+    serviceConfig = {
+      DynamicUser = true;
+      Group = "gdm";
+      ExecStart = "${pkgs.gdm}/libexec/gdm-new-session ${lib.escapeShellArg username} --headless";
+      Restart = "always";
+      RestartSec = 5;
+    };
+  };
 
   # The Nix config owns these settings, and both would prompt on first login.
   services.gnome.gnome-initial-setup.enable = false;

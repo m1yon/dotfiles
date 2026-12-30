@@ -6,62 +6,34 @@
 }:
 
 let
-  # Mutter keeps a closed panel lit when it is the only display and idle blanking
-  # is off. It can relight the panel on a monitor change, so this polls.
-  closedLidSession = pkgs.writeShellApplication {
-    name = "closed-lid-session";
+  # RDP adds its own monitor next to the headless one, and GNOME would keep the top bar and every window on
+  # the headless one, where nobody sees them. This leaves only the RDP monitors on. When the client
+  # disconnects, Mutter turns the headless monitor back on by itself.
+  headlessMonitor = pkgs.writeShellApplication {
+    name = "headless-monitor";
     runtimeInputs = [
+      pkgs.glib
+      pkgs.jq
+      pkgs.mutter
       pkgs.systemd
-      pkgs.coreutils
-      pkgs.gnugrep
-    ];
-    bashOptions = [
-      "nounset"
-      "pipefail"
     ];
     text = ''
-      lid_closed() {
-        [ "$(busctl --system get-property org.freedesktop.login1 /org/freedesktop/login1 \
-          org.freedesktop.login1.Manager LidClosed)" = "b true" ]
-      }
-      # Not logind's Docked, which counts only enabled connectors. PowerSaveMode 3
-      # disables them all, so Docked never sees a monitor plugged in while it is set.
-      external_display() {
-        grep -qsx connected /sys/class/drm/card*-{DP,HDMI}-*/status
-      }
-      set_panel() {
-        busctl --user set-property org.gnome.Mutter.DisplayConfig /org/gnome/Mutter/DisplayConfig \
-          org.gnome.Mutter.DisplayConfig PowerSaveMode i "$1"
-      }
-      screensaver() {
-        busctl --user call org.gnome.ScreenSaver /org/gnome/ScreenSaver org.gnome.ScreenSaver "$@"
-      }
-      session_locked() {
-        [ "$(busctl --system get-property org.freedesktop.login1 /org/freedesktop/login1/session/auto \
-          org.freedesktop.login1.Session LockedHint)" = "b true" ]
-      }
-      was_off=false
-      while sleep 5; do
-        if lid_closed && ! external_display; then
-          set_panel 3
-          was_off=true
-          # gsd-power raises the shield when the lid closes while an app inhibits suspend,
-          # as Chrome does while it plays audio. No setting controls this. A real lock stays.
-          if [ "$(screensaver GetActive)" = "b true" ] && ! session_locked; then
-            screensaver SetActive b false
-          fi
-        elif [ "$was_off" = true ]; then
-          set_panel 0
-          screensaver() {
-        busctl --user call org.gnome.ScreenSaver /org/gnome/ScreenSaver org.gnome.ScreenSaver "$@"
-      }
-      session_locked() {
-        [ "$(busctl --system get-property org.freedesktop.login1 /org/freedesktop/login1/session/auto \
-          org.freedesktop.login1.Session LockedHint)" = "b true" ]
-      }
-      was_off=false
+      name=org.gnome.Mutter.DisplayConfig
+      path=/org/gnome/Mutter/DisplayConfig
+
+      # Mutter names virtual monitors in the order they appear, so the one GNOME Shell starts with is Meta-0.
+      while read -r _; do
+        state=$(busctl --user --json=short call "$name" "$path" "$name" GetCurrentState)
+        mapfile -t rdp < <(jq -r '.data[1][][0][0] | select(. != "Meta-0")' <<< "$state")
+        if [ "''${#rdp[@]}" -gt 0 ] && jq -e '[.data[2][][5][][0]] | index("Meta-0")' <<< "$state" > /dev/null; then
+          args=(--logical-monitor --primary --monitor "''${rdp[0]}")
+          for ((i = 1; i < ''${#rdp[@]}; i++)); do
+            args+=(--logical-monitor --monitor "''${rdp[i]}" --right-of "''${rdp[i - 1]}")
+          done
+          # The client can disconnect before this runs.
+          gdctl set "''${args[@]}" || true
         fi
-      done
+      done < <(echo; exec gdbus monitor --session --dest "$name" --object-path "$path")
     '';
   };
 in
@@ -71,24 +43,36 @@ in
       picture-uri = "file://${nixConfigDir}/wallpapers/sky-grass.jpg";
       picture-uri-dark = "file://${nixConfigDir}/wallpapers/sky-grass.jpg";
     };
-    # GNOME Shell cuts RDP and screen capture while its shield is up, and the idle
-    # blank raises the shield even with locking off. This session has to stay reachable.
+    # The desktop runs headless (nixos/desktop.nix), so only RDP reaches it and there is no screen to lock.
+    # GNOME Shell cuts RDP and screen capture while its shield is up, and the idle blank raises the shield
+    # even with locking off.
     "org/gnome/desktop/screensaver".lock-enabled = false;
     "org/gnome/desktop/session".idle-delay = lib.hm.gvariant.mkUint32 0;
-    "org/gnome/settings-daemon/plugins/power" = {
-      sleep-inactive-ac-type = "nothing";
-      sleep-inactive-battery-type = "nothing";
-    };
   };
 
-  systemd.user.services.closed-lid-session = {
+  xdg.configFile = {
+    # gsd-power raises the shield when the lid closes while an app inhibits suspend, as Chrome does while it
+    # plays audio. No setting controls this. An empty unit file masks the service for this user only, so GDM's
+    # greeter keeps the copy that blanks the panel.
+    "systemd/user/org.gnome.SettingsDaemon.Power.service".text = "";
+
+    # Chrome waits at startup until a monitor exists, so without one the Agent Chrome would wait for RDP.
+    "systemd/user/org.gnome.Shell@user.service.d/headless-monitor.conf".text = ''
+      [Service]
+      ExecStart=
+      ExecStart=${lib.getExe' pkgs.gnome-shell "gnome-shell"} --mode=%i --virtual-monitor 1920x1080
+    '';
+  };
+
+  systemd.user.services.headless-monitor = {
     Unit = {
-      Description = "Keep the closed-lid session dark and reachable";
+      Description = "Turn off the headless monitor while RDP provides one";
       PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
     };
     Service = {
-      ExecStart = lib.getExe closedLidSession;
-      Restart = "on-failure";
+      ExecStart = lib.getExe headlessMonitor;
+      Restart = "always";
       RestartSec = 5;
     };
     Install.WantedBy = [ "gnome-session.target" ];

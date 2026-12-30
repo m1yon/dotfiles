@@ -51,7 +51,7 @@ NixOS, nix-darwin, Home Manager, and app dotfiles for Michael's machines.
 │   │       └── ...
 │   ├── linux/                # Linux-only Home Manager profile
 │   │   ├── default.nix       # Aggregate import list for Linux user modules
-│   │   ├── gnome.nix         # GNOME closed-lid session settings
+│   │   ├── gnome.nix         # Headless GNOME session settings
 │   │   ├── packages.nix      # Linux home directory and session variables
 │   │   ├── shell.nix         # Linux-specific shell aliases
 │   │   ├── programs/         # Linux-only app and desktop program modules
@@ -95,12 +95,24 @@ task rebuild
 ```
 
 On nixbook, give the GNOME login keyring an empty password after the first
-login. GDM logs nixbook in without a password after a reboot, so a keyring
-with a password stays locked, and GNOME Remote Desktop can't read its
-credentials ([#82](https://github.com/m1yon/dotfiles/issues/82)). Open
-**Passwords and Keys**, right-click the **Login** keyring, and select
-**Change Password**. Enter the current password, and leave the new password
-empty.
+login. The headless desktop starts without a password, so a keyring with a
+password stays locked, and an app that reads it waits for a prompt nobody sees
+([#82](https://github.com/m1yon/dotfiles/issues/82)). Open **Passwords and
+Keys** over RDP, right-click the **Login** keyring, and select **Change
+Password**. Enter the current password, and leave the new password empty.
+
+## Desktop on nixbook
+
+nixbook's own screen stays at GDM's login prompt, so opening the lid gives
+nobody a session. `gnome-headless-session@michael.service`
+(`nixos/desktop.nix`) starts Michael's desktop at boot with no screen attached.
+The Agent Chrome and Obsidian run in it, and Windows App on the Mac reaches it
+over RDP at `nixbook:3389` on the tailnet.
+
+A rebuild never restarts the desktop. To restart it, run
+`sudo systemctl restart gnome-headless-session@michael`, which closes every app in it.
+
+To use the laptop itself, open the lid and press Ctrl+Alt+F3 for a text login.
 
 ## Agent Setup
 
