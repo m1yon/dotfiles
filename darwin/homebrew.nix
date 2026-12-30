@@ -41,6 +41,7 @@
     ];
     casks = [
       "anki"
+      "blender"
       "cleanshot"
       "codex-app"
       "discord"
