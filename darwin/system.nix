@@ -131,7 +131,10 @@ in
   power = {
     sleep = {
       computer = "never";
-      display = "never";
+      # Locks the Mac when idle: macOS asks for the password as soon as the
+      # display turns off. That is a per-user setting that Nix can't write.
+      # Check it with `sysadminctl -screenLock status`.
+      display = 15;
       harddisk = "never";
       allowSleepByPowerButton = false;
     };
@@ -146,6 +149,9 @@ in
       fi
     }
 
+    # power.sleep only changes the AC settings. On battery, macOS would still
+    # sleep a minute after the display turns off and pause running agents.
+    setPmset sleep 0
     setPmset hibernatemode 0
     setPmset standby 0
     setPmset autopoweroff 0
