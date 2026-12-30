@@ -13,6 +13,9 @@
     pkgs.nodejs
     pkgs.openssl
     pkgs.pkg-config
+    # Agents run the scripts in Anthropic's skill-creator skill with this Python.
+    # PyYAML is the only package they need from outside the standard library.
+    (pkgs.python3.withPackages (ps: [ ps.pyyaml ]))
     pkgs.ripgrep
     pkgs.rsync
     pkgs.sqlite
