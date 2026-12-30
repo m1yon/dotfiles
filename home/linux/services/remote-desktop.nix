@@ -42,19 +42,20 @@ let
         openssl req -new -newkey rsa:4096 -days 3650 -nodes -x509 \
           -subj /CN=${hostname} -out "${tlsCert}" -keyout "${tlsKey}"
       fi
-      grdctl rdp set-credentials ${username} < ${config.sops.secrets.rdp_password.path}
+      grdctl --headless rdp set-credentials ${username} < ${config.sops.secrets.rdp_password.path}
     '';
   };
 in
 {
   sops.secrets.rdp_password.sopsFile = ../../../secrets/remote-desktop.yaml;
 
-  dconf.settings."org/gnome/desktop/remote-desktop/rdp" = {
-    enable = true;
-    view-only = false;
-    screen-share-mode = "extend";
-    tls-cert = tlsCert;
-    tls-key = tlsKey;
+  # The headless daemon reads its own enable key and shares the TLS keys with the screen-sharing daemon.
+  dconf.settings = {
+    "org/gnome/desktop/remote-desktop/rdp" = {
+      tls-cert = tlsCert;
+      tls-key = tlsKey;
+    };
+    "org/gnome/desktop/remote-desktop/rdp/headless".enable = true;
   };
 
   # GNOME's module installs the unit, so this replaces only its ExecStart. Settings and
@@ -62,19 +63,19 @@ in
   #
   # Windows App for macOS disconnects with error 0x200d on H.264 from this AMD encoder. Naming a
   # VA-API driver that does not exist makes the daemon fall back to its software codec.
-  xdg.configFile."systemd/user/gnome-remote-desktop.service.d/override.conf".text = ''
+  xdg.configFile."systemd/user/gnome-remote-desktop-headless.service.d/override.conf".text = ''
     [Service]
     ExecStart=
-    ExecStart=${remoteDesktop}/libexec/gnome-remote-desktop-daemon
+    ExecStart=${remoteDesktop}/libexec/gnome-remote-desktop-daemon --headless
     Environment=LIBVA_DRIVER_NAME=none
   '';
 
   systemd.user.services.gnome-remote-desktop-credentials = {
     Unit = {
-      Description = "Set RDP credentials in the unlocked login keyring";
+      Description = "Set the headless RDP credentials";
       After = [ "sops-nix.service" ];
-      Before = [ "gnome-remote-desktop.service" ];
-      Wants = [ "gnome-remote-desktop.service" ];
+      Before = [ "gnome-remote-desktop-headless.service" ];
+      Wants = [ "gnome-remote-desktop-headless.service" ];
     };
     Service = {
       Type = "oneshot";
